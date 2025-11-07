@@ -47,32 +47,31 @@ public class AdminDashboardController {
     }
 
     @PostMapping("/services")
-public ResponseEntity<ApiResponse<ServiceSummary>> createService(@Valid @RequestBody ServiceRequest request) {
-    if (catalogService.nameExists(request.name())) {
-        return ResponseEntity.status(HttpStatus.CONFLICT)
-                .body(ApiResponse.error("Service name already exists"));
+    public ResponseEntity<ApiResponse<ServiceSummary>> createService(@Valid @RequestBody ServiceRequest request) {
+        if (catalogService.nameExists(request.name())) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(ApiResponse.error("Service name already exists"));
+        }
+
+        Service service = catalogService.prepareEntity(new Service(),
+                request.name(),
+                request.description(),
+                request.price(),
+                request.category(),
+                Boolean.TRUE.equals(request.isActive()));
+
+        Service saved = catalogService.create(service);
+
+        ServiceSummary summary = new ServiceSummary(
+                saved.getId(),
+                saved.getName(),
+                "Service created successfully"
+        );
+
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(ApiResponse.success(summary));
     }
-
-    Service service = catalogService.prepareEntity(new Service(),
-            request.name(),
-            request.description(),
-            request.price(),
-            request.category(),
-            Boolean.TRUE.equals(request.isActive()));
-
-    Service saved = catalogService.create(service);
-
-    ServiceSummary summary = new ServiceSummary(
-            saved.getId(),
-            saved.getName(),
-            "Service created successfully"
-    );
-
-    return ResponseEntity
-            .status(HttpStatus.CREATED)
-            .body(ApiResponse.success(summary));
-}
-
 
     @PutMapping("/services/{id}")
     public ResponseEntity<ApiResponse<ServiceSummary>> updateService(@PathVariable String id,
